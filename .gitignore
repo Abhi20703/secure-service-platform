@@ -1,0 +1,24 @@
+@"
+# IDE
+.idea/
+.vscode/
+*.iml
+.run/
+
+# Build output and dependencies
+target/
+build/
+dist/
+node_modules/
+
+# Secrets and certificates
+.env
+*.pem
+*.key
+*.p12
+*.jks
+
+# OS
+Thumbs.db
+.DS_Store
+"@ | Set-Content -Path .gitignore -Encoding utf8
