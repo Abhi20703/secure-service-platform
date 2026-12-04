@@ -170,8 +170,8 @@ npm run dev
 
 ## Roadmap
 
-- [ ] MockMvc security tests (admin gets 200, user gets 403, no token gets 401) and a Testcontainers Keycloak integration test
-- [ ] GitHub Actions CI
+- [x] MockMvc security tests (admin gets 200, user gets 403, no token gets 401) and a Testcontainers Keycloak integration test
+- [x] GitHub Actions CI
 - [ ] Docker Compose for the full stack, with a Keycloak realm export imported on startup
 - [ ] Audience validation and scope-based authorization on the resource servers
 - [ ] mTLS between services with a private CA
