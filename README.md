@@ -1,4 +1,5 @@
 # Secure Service Platform
+![CI](https://github.com/Abhi20703/secure-service-platform/actions/workflows/ci.yml/badge.svg)
 
 A hands-on implementation of **OAuth 2.0 / OpenID Connect** with **Keycloak**, **Spring Boot** and **React**. It covers the three most common flows (authorization code, client credentials and PKCE) as small, runnable services so each flow can be studied and tested on its own.
 
