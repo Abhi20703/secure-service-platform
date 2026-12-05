@@ -61,85 +61,104 @@ Check each module's `pom.xml` for the exact Java version.
 
 ## Prerequisites
 
-- JDK (version as in the `pom.xml` files)
+- JDK 21
 - Node.js 18+ and npm
-- Docker
-- (Optional) Postman for testing the protected APIs
+- Docker (with Docker Compose)
 
 ## Getting started
 
-### 1. Start Keycloak
+### 1. Configure your environment
 
-Run Keycloak so it is reachable at `http://127.0.0.1:8443` (adjust the image tag and admin credentials to your setup):
+Copy the example file and fill in the values. `.env` is gitignored, so never commit it.
 
 ```bash
-docker run -p 127.0.0.1:8443:8080 \
-  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
-  -e KC_BOOTSTRAP_ADMIN_PASSWORD=<choose-a-password> \
-  quay.io/keycloak/keycloak:<version> start-dev
+cp .env.example .env
 ```
 
-### 2. Configure the realm
+| Variable | Purpose |
+|---|---|
+| `KEYCLOAK_ADMIN_PASSWORD` | Password for the Keycloak admin console (user `admin`) |
+| `AUTH_CODE_CLIENT_SECRET` | Secret for the `oauth2-authorization-code-flow` client |
+| `KEYCLOAK_CLIENT_SECRET` | Secret for the `oauth2-client-credentials` client |
+| `DEV_USER_PASSWORD` | Password for the demo users `user` and `admin` (local development only) |
+| `KEYCLOAK_VERSION` | Keycloak image tag (default `26.0`) |
 
-In the Keycloak admin console, create a realm named `oauth2-demos` and add these clients:
-
-| Client ID | Type | Notes |
-|---|---|---|
-| `oauth2-authorization-code-flow` | Confidential | Standard flow on. Redirect URI: `http://localhost:8080/login/oauth2/code/oauth2-authorization-code-flow` |
-| `oauth2-client-credentials` | Confidential | Client authentication on, **Service accounts roles** on |
-| `oauth2-pkce-demo` | Public | Standard flow on, PKCE method `S256`. Valid redirect URI and web origin: `http://localhost:5173` |
-
-Create at least one test user with a password and a role.
-
-### 3. Set the client secrets
-
-Secrets are **never committed**. Copy each confidential client's secret from Keycloak (Clients → client → Credentials) and provide it as an environment variable:
-
-| Variable | Used by | Keycloak client |
-|---|---|---|
-| `AUTH_CODE_CLIENT_SECRET` | `auth-code-flow` | `oauth2-authorization-code-flow` |
-| `KEYCLOAK_CLIENT_SECRET` | `client`, `pure-client` | `oauth2-client-credentials` |
-
-In IntelliJ, add them under Run → Edit Configurations → Environment variables. On the command line:
+Use long random values for the two client secrets. On Windows PowerShell:
 
 ```powershell
-# PowerShell
+-join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object {[char]$_})
+```
+
+### 2. Start Keycloak
+
+```bash
+docker compose up -d
+```
+
+On first start Keycloak imports the realm from [`keycloak/realm-oauth2-demos.json`](keycloak/realm-oauth2-demos.json), so no manual setup is needed:
+
+| Item | Details |
+|---|---|
+| Realm | `oauth2-demos` |
+| Clients | `oauth2-authorization-code-flow` (confidential), `oauth2-client-credentials` (service account), `oauth2-pkce-demo` (public, PKCE `S256`) |
+| Roles | `admin`, `user` |
+| Demo users | `user` (role `user`) and `admin` (roles `admin`, `user`), password from `DEV_USER_PASSWORD` |
+| Admin console | http://127.0.0.1:8443, user `admin`, password from `KEYCLOAK_ADMIN_PASSWORD` |
+
+The realm is recreated from the JSON file on every fresh start, so `docker compose down` discards changes made in the admin console. To keep a change, edit the JSON file.
+
+### 3. Run the Spring Boot services
+
+Each confidential client reads its secret from an environment variable. Set the same values you put in `.env`:
+
+| Variable | Used by |
+|---|---|
+| `AUTH_CODE_CLIENT_SECRET` | `auth-code-flow` |
+| `KEYCLOAK_CLIENT_SECRET` | `client-credentials/client` and `client-credentials/pure-client` |
+
+In IntelliJ, add them under Run → Edit Configurations → Environment variables. From a terminal (PowerShell shown):
+
+```powershell
 $env:KEYCLOAK_CLIENT_SECRET="<secret>"
 ```
 
-```bash
-# bash
-export KEYCLOAK_CLIENT_SECRET=<secret>
-```
-## Run Keycloak
-
-1. Copy `.env.example` to `.env` and fill in the values (never commit `.env`).
-2. Start Keycloak with the realm preloaded:
-   ```bash
-   docker compose up -d
-   ```
-3. Admin console: http://127.0.0.1:8443 (user `admin`, password from `KEYCLOAK_ADMIN_PASSWORD`).
-4. Demo users for the apps: `user` and `admin`, with the password from `DEV_USER_PASSWORD`.
-
-### 4. Run the services
-
-Start each Spring Boot app from its folder (or from your IDE):
+Start the services, each on its own port:
 
 ```bash
-cd client-credentials/resource && ./mvnw spring-boot:run
-cd client-credentials/client && ./mvnw spring-boot:run
-cd client-credentials/pure-client && ./mvnw spring-boot:run
-cd auth-code-flow && ./mvnw spring-boot:run
-cd pkce-api && ./mvnw spring-boot:run
+cd client-credentials/resource && ./mvnw spring-boot:run      # 8082
+cd client-credentials/client && ./mvnw spring-boot:run        # 8083
+cd client-credentials/pure-client && ./mvnw spring-boot:run   # 8081
+cd auth-code-flow && ./mvnw spring-boot:run                   # 8080
+cd pkce-api && ./mvnw spring-boot:run                         # 8084
 ```
 
-Then the React app:
+### 4. Run the React app
 
 ```bash
 cd web-client
 npm install
-npm run dev
+npm run dev     # http://localhost:5173
 ```
+
+## Tests
+
+The `pkce-api` module has MockMvc security tests that run without Keycloak or any other service, using signed-out requests and mock JWTs:
+
+```bash
+cd pkce-api
+./mvnw test
+```
+
+They cover: unauthenticated requests are rejected (401), valid tokens are accepted (200), a normal user is denied the admin endpoint (403), an admin is allowed, Keycloak realm roles are mapped to Spring authorities, and CORS preflight requests are allowed only from the React origin. The same tests run on every push through GitHub Actions.
+
+## Role-based access
+
+`pkce-api` maps the token's realm roles (`realm_access.roles`) to Spring Security authorities.
+
+| Endpoint | Requirement | `user` | `admin` |
+|---|---|---|---|
+| `GET /api/home` | any valid token | 200 | 200 |
+| `GET /api/admin` | realm role `admin` | 403 | 200 |
 
 ## Trying it out
 
