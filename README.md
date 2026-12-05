@@ -111,6 +111,15 @@ $env:KEYCLOAK_CLIENT_SECRET="<secret>"
 # bash
 export KEYCLOAK_CLIENT_SECRET=<secret>
 ```
+## Run Keycloak
+
+1. Copy `.env.example` to `.env` and fill in the values (never commit `.env`).
+2. Start Keycloak with the realm preloaded:
+   ```bash
+   docker compose up -d
+   ```
+3. Admin console: http://127.0.0.1:8443 (user `admin`, password from `KEYCLOAK_ADMIN_PASSWORD`).
+4. Demo users for the apps: `user` and `admin`, with the password from `DEV_USER_PASSWORD`.
 
 ### 4. Run the services
 
@@ -172,7 +181,7 @@ npm run dev
 
 - [x] MockMvc security tests (admin gets 200, user gets 403, no token gets 401) and a Testcontainers Keycloak integration test
 - [x] GitHub Actions CI
-- [ ] Docker Compose for the full stack, with a Keycloak realm export imported on startup
+- [x] Docker Compose for the full stack, with a Keycloak realm export imported on startup
 - [ ] Audience validation and scope-based authorization on the resource servers
 - [ ] mTLS between services with a private CA
 - [ ] Audit logging of authentication and authorization events, plus metrics
