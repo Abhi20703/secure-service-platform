@@ -7,9 +7,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class ApiController {
+
     @GetMapping("/api/home")
-    public String home(@AuthenticationPrincipal Jwt jwt){
+    public String home(@AuthenticationPrincipal Jwt jwt) {
         String username = jwt.getClaim("preferred_username");
-        return "Hello," + username;
+        return "Hello, " + username;
+    }
+
+    @GetMapping("/api/admin")
+    public String admin(@AuthenticationPrincipal Jwt jwt) {
+        String username = jwt.getClaim("preferred_username");
+        return "Admin area, welcome " + username;
     }
 }
