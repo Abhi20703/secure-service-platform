@@ -198,8 +198,6 @@ Signed in as `user`, the admin endpoint is denied. Signed in as `admin`, it is a
 
 ## Security notes
 
--## Security notes
-
 - **Secrets stay out of Git.** Configuration reads them from environment variables, and `.env` files and key material are gitignored.
 - **Short-lived tokens.** Access tokens expire after 5 minutes (`accessTokenLifespan: 300` in the realm file).
 - **No password grant.** Direct access (password) grants are disabled on all clients. Users sign in through the browser flows only.
