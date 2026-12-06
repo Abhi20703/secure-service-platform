@@ -6,8 +6,14 @@
   "bruteForceProtected": true,
   "roles": {
     "realm": [
-      { "name": "admin", "description": "Administrator role for demo users" },
-      { "name": "user", "description": "Standard user role for demo users" }
+      {
+        "name": "admin",
+        "description": "Administrator role for demo users"
+      },
+      {
+        "name": "user",
+        "description": "Standard user role for demo users"
+      }
     ]
   },
   "users": [
@@ -19,9 +25,15 @@
       "firstName": "Demo",
       "lastName": "User",
       "credentials": [
-        { "type": "password", "value": "${DEV_USER_PASSWORD:change-me-dev-only}", "temporary": false }
+        {
+          "type": "password",
+          "value": "${DEV_USER_PASSWORD:change-me-dev-only}",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["user"]
+      "realmRoles": [
+        "user"
+      ]
     },
     {
       "username": "admin",
@@ -31,9 +43,16 @@
       "firstName": "Demo",
       "lastName": "Admin",
       "credentials": [
-        { "type": "password", "value": "${DEV_USER_PASSWORD:change-me-dev-only}", "temporary": false }
+        {
+          "type": "password",
+          "value": "${DEV_USER_PASSWORD:change-me-dev-only}",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["admin", "user"]
+      "realmRoles": [
+        "admin",
+        "user"
+      ]
     }
   ],
   "clients": [
@@ -74,11 +93,29 @@
       "directAccessGrantsEnabled": false,
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
-      "redirectUris": ["http://localhost:5173/*"],
-      "webOrigins": ["http://localhost:5173"],
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256"
-      }
+      },
+      "protocolMappers": [
+        {
+          "name": "pkce-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "pkce-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
     }
   ]
 }
