@@ -198,12 +198,20 @@ Signed in as `user`, the admin endpoint is denied. Signed in as `admin`, it is a
 
 ## Security notes
 
+-## Security notes
+
 - **Secrets stay out of Git.** Configuration reads them from environment variables, and `.env` files and key material are gitignored.
-- **Short-lived tokens.** Access tokens expire after about 5 minutes (realm default).
-- **Known limitations (being addressed):**
-  - The resource servers validate the token issuer but not yet a dedicated audience (`aud`). Tokens currently carry Keycloak's default `account` audience.
-  - `react-oauth2-code-pkce` keeps tokens in browser storage by default, which is readable by any XSS bug. A backend-for-frontend would keep tokens server-side.
-  - Everything runs over plain HTTP on localhost for development. Do not deploy this configuration as is.
+- **Short-lived tokens.** Access tokens expire after 5 minutes (`accessTokenLifespan: 300` in the realm file).
+- **No password grant.** Direct access (password) grants are disabled on all clients. Users sign in through the browser flows only.
+- **Audience validation in `pkce-api`.** A custom token validator requires `aud: pkce-api`, so the API rejects validly signed tokens issued for other clients. Verified with unit tests and a negative test using a client-credentials token (401).
+- **Role-based access.** Keycloak realm roles are mapped to Spring authorities, and `/api/admin` requires the `admin` role (covered by MockMvc tests).
+
+### Known limitations
+
+- `client-credentials/resource` still validates the issuer only, not the audience.
+- Service-to-service calls are not yet protected with mutual TLS (planned).
+- `react-oauth2-code-pkce` keeps tokens in browser storage by default, which is readable by any XSS bug. A backend-for-frontend would keep tokens server-side.
+- Everything runs over plain HTTP on localhost, and Keycloak runs in development mode (`start-dev`). Do not deploy this configuration as is.
 
 ## Roadmap
 
