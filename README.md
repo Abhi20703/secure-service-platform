@@ -187,6 +187,15 @@ They cover: unauthenticated requests are rejected (401), valid tokens are accept
 
 `client` (port 8083) does steps 2 and 3 for you when you call its proxy endpoint, and `pure-client` does it at startup (see its console log).
 
+### Role-based access in the React demo
+
+Signed in as `user`, the admin endpoint is denied. Signed in as `admin`, it is allowed.
+
+| `user`: `/api/home` | `user`: `/api/admin` | `admin`: `/api/admin` |
+|---|---|---|
+| ![200](docs/images/pkce-user-200.png) | ![403](docs/images/pkce-user-403.png) | ![200](docs/images/pkce-admin-200.png) |
+
+
 ## Security notes
 
 - **Secrets stay out of Git.** Configuration reads them from environment variables, and `.env` files and key material are gitignored.
