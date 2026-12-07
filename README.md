@@ -203,10 +203,10 @@ Signed in as `user`, the admin endpoint is denied. Signed in as `admin`, it is a
 - **No password grant.** Direct access (password) grants are disabled on all clients. Users sign in through the browser flows only.
 - **Audience validation in `pkce-api`.** A custom token validator requires `aud: pkce-api`, so the API rejects validly signed tokens issued for other clients. Verified with unit tests and a negative test using a client-credentials token (401).
 - **Role-based access.** Keycloak realm roles are mapped to Spring authorities, and `/api/admin` requires the `admin` role (covered by MockMvc tests).
+- Audience validation is enforced in both APIs (pkce-api requires aud: pkce-api, resource requires aud: resource-api)
 
 ### Known limitations
 
-- `client-credentials/resource` still validates the issuer only, not the audience.
 - Service-to-service calls are not yet protected with mutual TLS (planned).
 - `react-oauth2-code-pkce` keeps tokens in browser storage by default, which is readable by any XSS bug. A backend-for-frontend would keep tokens server-side.
 - Everything runs over plain HTTP on localhost, and Keycloak runs in development mode (`start-dev`). Do not deploy this configuration as is.
@@ -216,7 +216,7 @@ Signed in as `user`, the admin endpoint is denied. Signed in as `admin`, it is a
 - [x] MockMvc security tests (admin gets 200, user gets 403, no token gets 401) and a Testcontainers Keycloak integration test
 - [x] GitHub Actions CI
 - [x] Docker Compose for the full stack, with a Keycloak realm export imported on startup
-- [ ] Audience validation and scope-based authorization on the resource servers
+- [x] Audience validation and scope-based authorization on the resource servers
 - [ ] mTLS between services with a private CA
 - [ ] Audit logging of authentication and authorization events, plus metrics
 - [ ] Stretch: custom authorization server with Spring Authorization Server, SAML login, Cloud Run deployment
