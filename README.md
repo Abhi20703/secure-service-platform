@@ -195,6 +195,27 @@ Signed in as `user`, the admin endpoint is denied. Signed in as `admin`, it is a
 |---|---|---|
 | ![200](docs/images/pkce-user-200.png) | ![403](docs/images/pkce-user-403.png) | ![200](docs/images/pkce-admin-200.png) |
 
+## Mutual TLS (client to resource)
+
+Run `resource` and `client` with the `mtls` Spring profile to require client certificates.
+
+1. Generate a local CA and certificates: `bash certs/generate-certs.sh` (output is gitignored).
+2. Start both services with the Active profile `mtls` and `MTLS_CERT_DIR=<absolute path to certs>`.
+   `pure-client` uses plain HTTP, so leave it stopped.
+3. Verify the handshake:
+
+```bash
+# With the client certificate: accepted
+echo | openssl s_client -connect localhost:8082 -CAfile certs/ca.crt \
+  -cert certs/client.crt -key certs/client.key 2>&1 | grep "Verify return code"
+# -> Verify return code: 0 (ok)
+
+# Without it: refused
+echo | openssl s_client -connect localhost:8082 -CAfile certs/ca.crt 2>&1 | grep -i alert
+# -> tlsv13 alert certificate required
+```
+
+Calling `http://localhost:8083/proxy` with a valid token makes `client` call `resource` over mTLS and returns the data.
 
 ## Security notes
 
@@ -207,7 +228,6 @@ Signed in as `user`, the admin endpoint is denied. Signed in as `admin`, it is a
 
 ### Known limitations
 
-- Service-to-service calls are not yet protected with mutual TLS (planned).
 - `react-oauth2-code-pkce` keeps tokens in browser storage by default, which is readable by any XSS bug. A backend-for-frontend would keep tokens server-side.
 - Everything runs over plain HTTP on localhost, and Keycloak runs in development mode (`start-dev`). Do not deploy this configuration as is.
 
@@ -217,7 +237,7 @@ Signed in as `user`, the admin endpoint is denied. Signed in as `admin`, it is a
 - [x] GitHub Actions CI
 - [x] Docker Compose for the full stack, with a Keycloak realm export imported on startup
 - [x] Audience validation and scope-based authorization on the resource servers
-- [ ] mTLS between services with a private CA
+- [x] mTLS between services with a private CA
 - [ ] Audit logging of authentication and authorization events, plus metrics
 - [ ] Stretch: custom authorization server with Spring Authorization Server, SAML login, Cloud Run deployment
 
