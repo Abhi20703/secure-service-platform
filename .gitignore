@@ -22,3 +22,6 @@ node_modules/
 Thumbs.db
 .DS_Store
 "@ | Set-Content -Path .gitignore -Encoding utf8
+
+certs/*
+!certs/generate-certs.sh
