@@ -233,13 +233,21 @@ Calling `http://localhost:8083/proxy` with a valid token makes `client` call `re
 
 ## Roadmap
 
-- [x] MockMvc security tests (admin gets 200, user gets 403, no token gets 401) and a Testcontainers Keycloak integration test
-- [x] GitHub Actions CI
-- [x] Docker Compose for the full stack, with a Keycloak realm export imported on startup
-- [x] Audience validation and scope-based authorization on the resource servers
-- [x] mTLS between services with a private CA
-- [ ] Audit logging of authentication and authorization events, plus metrics
-- [ ] Stretch: custom authorization server with Spring Authorization Server, SAML login, Cloud Run deployment
+## Roadmap
+
+- [x] MockMvc security tests and GitHub Actions CI
+- [x] Docker Compose for Keycloak with automatic realm import
+- [x] Role-based authorization with tests
+- [x] Audience validation in `pkce-api` and `resource`
+- [x] Mutual TLS between `client` and `resource` (opt-in `mtls` profile)
+
+### Future work
+
+- Audit logging of authentication and authorization events, plus metrics
+- Spring services in Docker Compose (Keycloak already runs there)
+- SAML login with Keycloak as the identity provider
+- Custom authorization server with Spring Authorization Server
+- Cloud Run deployment
 
 ## Repository layout
 
