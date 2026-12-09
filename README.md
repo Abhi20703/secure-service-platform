@@ -226,12 +226,10 @@ Calling `http://localhost:8083/proxy` with a valid token makes `client` call `re
 - **Role-based access.** Keycloak realm roles are mapped to Spring authorities, and `/api/admin` requires the `admin` role (covered by MockMvc tests).
 - Audience validation is enforced in both APIs (pkce-api requires aud: pkce-api, resource requires aud: resource-api)
 
-### Known limitations
+## Known limitations
 
 - `react-oauth2-code-pkce` keeps tokens in browser storage by default, which is readable by any XSS bug. A backend-for-frontend would keep tokens server-side.
 - Everything runs over plain HTTP on localhost, and Keycloak runs in development mode (`start-dev`). Do not deploy this configuration as is.
-
-## Roadmap
 
 ## Roadmap
 
@@ -241,7 +239,7 @@ Calling `http://localhost:8083/proxy` with a valid token makes `client` call `re
 - [x] Audience validation in `pkce-api` and `resource`
 - [x] Mutual TLS between `client` and `resource` (opt-in `mtls` profile)
 
-### Future work
+## Future work
 
 - Audit logging of authentication and authorization events, plus metrics
 - Spring services in Docker Compose (Keycloak already runs there)
